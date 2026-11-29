@@ -324,6 +324,22 @@ spec:
           # detects hook activity via the hook script process (the
           # before-[s]tarting pgrep clause), so no lock is needed.
 
+          # Sync the DB password from the CNPG-generated secret
+          # (nextcloud-db-app -> POSTGRES_PASSWORD) into config.php. The
+          # persisted config.php on NFS would otherwise keep a stale password
+          # whenever CNPG rotates/restores the app user's password, and
+          # Nextcloud would fail to reach the DB on boot (2026-11-29: CNPG
+          # rotated it and the pod CrashLooped with "password authentication
+          # failed"). Edited via python (present in the image) instead of
+          # `occ config:system:set`, which itself needs a working DB
+          # connection and would fail in exactly the broken state we guard
+          # against here. Runs before `occ upgrade` so the DB connection uses
+          # the current secret value.
+          if [ -n "${POSTGRES_PASSWORD}" ]; then
+            python3 -c 'import re,os; pw=os.environ["POSTGRES_PASSWORD"]; p="/var/www/html/config/config.php"; s=open(p).read(); s2=re.sub(r"(\x27dbpass\x27\s*=>\s*\x27)[^\x27]*(\x27)", lambda m: m.group(1)+pw+m.group(2), s); s2=re.sub(r"(\x27dbpassword\x27\s*=>\s*\x27)[^\x27]*(\x27)", lambda m: m.group(1)+pw+m.group(2), s2); open(p,"w").write(s2) if s2!=s else None'
+            ./occ config:system:set dbpassword --value="${POSTGRES_PASSWORD}" || /bin/true
+          fi
+
           # Upgrade
           ./occ upgrade                                || /bin/true
           ./occ maintenance:mode --off                 || /bin/true
