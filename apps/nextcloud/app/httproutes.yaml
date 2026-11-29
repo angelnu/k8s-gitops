@@ -8,6 +8,11 @@ metadata:
   namespace: nextcloud
   annotations:
     routeboard.io/group: "tools"
+    # Large file sync (WebDAV/upload/preview) easily exceeds Envoy Gateway's
+    # default 15s upstream timeout -> "upstream request timeout (504)".
+    # Bump the backend-request timeout to 10 min (mirrors the old nginx
+    # proxy-read-timeout: 3600 used on talk/whiteboard).
+    gateway.envoyproxy.io/backend-request-timeout: "600s"
 spec:
   parentRefs:
     - name: main
