@@ -37,7 +37,7 @@ spec:
           main:
             image:
               repository: ghcr.io/angelnu/prusaslicer-novnc
-              tag: 2.9.7@sha256:99f74ef9f8c88640a7d460dcb06dc7ea2ee060196bafe50070411866688d5f2a
+              tag: 2.9.8@sha256:3851a303f991268f392d212cf39f48ad389445dde127bdf83cc553d5a953b89d
             securityContext:
               privileged: true
               #runAsUser: 33  # www-data
