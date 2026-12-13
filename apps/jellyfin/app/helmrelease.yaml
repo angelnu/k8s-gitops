@@ -72,11 +72,11 @@ spec:
     persistence:
       config:
         enabled: true
-        type: custom
-        volumeSpec:
-          nfs:
-            server: "${NFS_SERVER}"
-            path: "${NFS_KUBERNETES}/jellyfin/config"
+        # /config holds the SQLite databases (library.db, data/data.db).
+        # NFS crashes the container with SIGBUS (exit 135) during library
+        # scans, so /config lives on CephFS (jellyfin-pvc, provisioned by
+        # components/cephfs_pvc). Media stays on the NAS via NFS below.
+        existingClaim: jellyfin-pvc
       transcode:
         enabled: true
         type: emptyDir
