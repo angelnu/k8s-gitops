@@ -52,7 +52,7 @@ spec:
           main:
             image:
               repository: ghcr.io/angelnu/comics-rss-feed
-              tag: v1.8.0@sha256:b54685d47500b5a3224d801c8bc3e7c629faaf4328ceffa76fa1c5be69311c8c
+              tag: v1.8.1@sha256:44188532319e59cffe09c9467de611a34135e999d8d9270b82e4d8f7078a91af
 
             env:
               VERBOSE: "True"
