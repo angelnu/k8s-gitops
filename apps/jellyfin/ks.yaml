@@ -11,7 +11,11 @@ spec:
     labels:
       app.kubernetes.io/name: *app
   path: ./apps/jellyfin/app
+  components:
+    - ../../../components/cephfs_pvc
   prune: true
+  dependsOn:
+    - name: ceph-csi-cephfs
   sourceRef:
     kind: GitRepository
     name: cluster-repository
@@ -23,3 +27,5 @@ spec:
     substitute:
       MY_NAMESPACE: *ns
       MY_APP: *app
+      CEPHFS_ACCESS_MODE: ReadWriteMany
+      CEPHFS_SIZE: 20Gi

@@ -6,7 +6,7 @@ metadata:
 spec:
   storageClassName: ${MY_APP}-storageclass
   capacity:
-    storage: "1Gi"
+    storage: "${CEPHFS_SIZE:=1Gi}"
   accessModes:
   - ${CEPHFS_ACCESS_MODE:=ReadWriteOnce}
   csi:

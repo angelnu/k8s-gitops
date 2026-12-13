@@ -35,6 +35,9 @@ spec:
   #     hook's background task worker does NOT match, so real hangs
   #     in steady state are still detected)
   # Real hangs (no server, no boot activity) fail -> killed in ~30s.
+  # A startupProbe (below) holds liveness/readiness off until the server
+  # actually serves status.php, tolerating a full update (up to 30 min)
+  # instead of disabling the probes.
   postRenderers:
     - kustomize:
         patches:
@@ -55,25 +58,34 @@ spec:
                   spec:
                     containers:
                       - name: nextcloud
-                        livenessProbe:
-                          exec:
-                            command:
-                              - sh
-                              - -c
-                              - 'curl -sf -m 5 -H "Host: ${NEXTCLOUD_OVERRIDE_HOST}" http://localhost/status.php >/dev/null 2>&1 || ! flock -n /var/www/html/nextcloud-init-sync.lock true 2>/dev/null || pgrep -f "[o]cc upgrade" >/dev/null 2>&1 || pgrep -f "before-[s]tarting" >/dev/null 2>&1'
-                          initialDelaySeconds: 20
-                          periodSeconds: 15
-                          timeoutSeconds: 10
-                          failureThreshold: 2
-                        readinessProbe:
+                        startupProbe:
                           exec:
                             command:
                               - sh
                               - -c
                               - 'curl -sf -m 5 -H "Host: ${NEXTCLOUD_OVERRIDE_HOST}" http://localhost/status.php >/dev/null 2>&1'
+                          periodSeconds: 30
+                          timeoutSeconds: 10
+                          failureThreshold: 60 # 60 * 30s = 30 min, matches progressDeadlineSeconds above (a full update/upgrade can exceed 10 min). Liveness/readiness only start once the server serves status.php, so a long upgrade no longer kills the pod.
+                        livenessProbe:
+                          exec:
+                            command:
+                              - sh
+                              - -c
+                              - 'curl -sf -m 10 -H "Host: ${NEXTCLOUD_OVERRIDE_HOST}" http://localhost/status.php >/dev/null 2>&1 || ! flock -n /var/www/html/nextcloud-init-sync.lock true 2>/dev/null || pgrep -f "[o]cc upgrade" >/dev/null 2>&1 || pgrep -f "before-[s]tarting" >/dev/null 2>&1'
                           initialDelaySeconds: 20
                           periodSeconds: 15
-                          timeoutSeconds: 5
+                          timeoutSeconds: 15
+                          failureThreshold: 3
+                        readinessProbe:
+                          exec:
+                            command:
+                              - sh
+                              - -c
+                              - 'curl -sf -m 10 -H "Host: ${NEXTCLOUD_OVERRIDE_HOST}" http://localhost/status.php >/dev/null 2>&1'
+                          initialDelaySeconds: 20
+                          periodSeconds: 15
+                          timeoutSeconds: 15
                           failureThreshold: 3
   # See https://github.com/nextcloud/helm/blob/master/charts/nextcloud/values.yaml
   values:
