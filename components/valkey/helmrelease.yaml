@@ -23,15 +23,16 @@ spec:
       strategy: rollback
       retries: 3
   values:
-    architecture: replication
     replica:
       enabled: true
-      replicaCount: 2 # This creates 2 replicas + 1 primary = 3 pods
+      replicas: 3 # Chart 1.x counts the master: 3 = 1 primary + 2 replicas
       # Tell the replicas which user to use to talk to the primary
       replicationUser: "replication-user"
-      persistence:
-        size: 1Gi
-        storageClass: "openebs-hostpath"
+    # Chart 1.x moved persistence out of replica.* and requires it in replication mode
+    persistence:
+      enabled: true
+      size: 1Gi
+      storageClass: "openebs-hostpath"
     # For Authentik, ensure you set a password
     auth:
       enabled: true # You must define the default user if auth is enabled
