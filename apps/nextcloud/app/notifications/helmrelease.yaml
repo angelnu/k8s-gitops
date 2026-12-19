@@ -40,7 +40,7 @@ spec:
               # PHP2Shell (CVE-2026-109618/109619): digest bumped to the 2026-10-21
               # rebuild (bundles patched PHP 8.5.12). This container only runs the
               # Rust notify_push binary (no PHP request processing) - refreshed for hygiene.
-              tag: 35.0.4@sha256:44580008a8e335bcaff0d0c4342e011389576b84c8593d01c1f335c158520447
+              tag: 35.0.4@sha256:e39047109e78009b451d8ae45a4a37502e5d85cc80a87732ec4a2c93a8ec347b
             # How to Enable
             # 1. Install "client push" app within nextcloud
             # 2. sudo -u www-data php -d memory_limit=-1 /var/www/html/occ notify_push:setup https://nextcloud.mydomain.com/push
