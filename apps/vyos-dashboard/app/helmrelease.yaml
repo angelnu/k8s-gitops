@@ -32,7 +32,7 @@ spec:
           main:
             image:
               repository: ghcr.io/angelnu/vyos-dashboard
-              tag: v0.2.2
+              tag: v0.3.0
             env:
               POLL_INTERVAL: "15s"
               LISTEN_ADDR: ":8080"
