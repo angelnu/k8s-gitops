@@ -1,0 +1,86 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: "${MY_APP}"
+spec:
+  chart:
+    spec:
+      chart: app-template
+      version: 5.4.0
+      interval: 60m
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+  interval: 30m
+  timeout: 20m
+  install:
+    remediation:
+      retries: -1
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  # See https://github.com/bjw-s/helm-charts/blob/main/charts/library/common/values.yaml
+  values:
+    controllers:
+      main:
+        containers:
+          main:
+            image:
+              repository: ghcr.io/angelnu/vyos-dashboard
+              # :dev is published on every push to main; pin :latest/a digest after the first vX.Y.Z tag
+              tag: dev
+            env:
+              POLL_INTERVAL: "15s"
+              LISTEN_ADDR: ":8080"
+              # Routers and uplinks are supplied as JSON from the SOPS secret
+              # (see the repo README for the exact shape).
+              VYOS_ROUTERS:
+                valueFrom:
+                  secretKeyRef:
+                    name: vyos-dashboard-secret
+                    key: VYOS_ROUTERS
+              VYOS_UPLINKS:
+                valueFrom:
+                  secretKeyRef:
+                    name: vyos-dashboard-secret
+                    key: VYOS_UPLINKS
+            probes:
+              liveness:
+                enabled: true
+                type: HTTP
+                path: /healthz
+              readiness:
+                enabled: true
+                type: HTTP
+                path: /readyz
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+
+    service:
+      main:
+        controller: main
+        ports:
+          http:
+            port: 8080
+
+    route:
+      main:
+        annotations:
+          routeboard.io/group: "network"
+        enabled: true
+        hostnames:
+          - vyos-dashboard.home.${CLUSTER_DOMAIN}
+          - vyos-dashboard.pub.${CLUSTER_DOMAIN}
+          - router.${CLUSTER_SHORT_DOMAIN}
+        parentRefs:
+          - name: main
+            namespace: envoy-gateway

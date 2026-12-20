@@ -26,6 +26,9 @@ spec:
     - mealie.pub.${CLUSTER_DOMAIN}
     - mealie.home.${CLUSTER_DOMAIN}
     - ha-editor.pub.${CLUSTER_DOMAIN}
+    - vyos-dashboard.home.${CLUSTER_DOMAIN}
+    - vyos-dashboard.pub.${CLUSTER_DOMAIN}
+    - router.${CLUSTER_SHORT_DOMAIN}
   rules:
     - matches:
         - path:
