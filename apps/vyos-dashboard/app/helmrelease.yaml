@@ -32,10 +32,7 @@ spec:
           main:
             image:
               repository: ghcr.io/angelnu/vyos-dashboard
-              # :dev is published on every push to main; pin :latest/a digest after the first vX.Y.Z tag
-              tag: dev
-              # the tag is mutable, so always fetch the latest :dev
-              pullPolicy: Always
+              tag: v0.1.0
             env:
               POLL_INTERVAL: "15s"
               LISTEN_ADDR: ":8080"
