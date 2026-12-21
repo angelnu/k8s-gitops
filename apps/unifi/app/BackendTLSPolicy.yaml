@@ -1,11 +1,16 @@
 ---
 # The unifi controller serves its WebUI over HTTPS with a self-signed cert
-# (keystore alias 'unifi', SAN DNS:UniFi, valid until 2028-04-06). The cert
-# below was extracted from the running controller with:
+# (keystore alias 'unifi', SAN DNS:UniFi, valid 2025-09-13 .. 2027-12-17). The
+# cert below was extracted from the running controller with:
 #   oc -n unifi exec deploy/unifi -- keytool -exportcert -rfc \
-#        -keystore /usr/lib/unifi/data/keystore -alias unifi \
+#        -keystore /unifi/data/keystore -alias unifi \
 #        -storepass aircontrolenterprise
-# Update it here if the controller ever regenerates its cert.
+# The HTTPS listener selects the certificate by SNI; Envoy sends SNI 'unifi'
+# (validation.hostname below), so the 'unifi' alias cert is the one it must
+# trust. Re-extract and update it here whenever the controller regenerates its
+# cert - a stale pin shows up as HTTP 503 'upstream connect error ... remote
+# connection failure' with CERTIFICATE_VERIFY_FAILED in the envoy-gateway
+# dataplane logs.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -13,25 +18,25 @@ metadata:
 data:
   ca.crt: |
     -----BEGIN CERTIFICATE-----
-    MIIDfTCCAmWgAwIBAgIEaVdKTDANBgkqhkiG9w0BAQsFADBrMQswCQYDVQQGEwJV
+    MIIDfTCCAmWgAwIBAgIEaMVabTANBgkqhkiG9w0BAQsFADBrMQswCQYDVQQGEwJV
     UzERMA8GA1UECAwITmV3IFlvcmsxETAPBgNVBAcMCE5ldyBZb3JrMRYwFAYDVQQK
     DA1VYmlxdWl0aSBJbmMuMQ4wDAYDVQQLDAVVbmlGaTEOMAwGA1UEAwwFVW5pRmkw
-    HhcNMjYwMTAyMDQzMjEyWhcNMjgwNDA2MDQzMjEyWjBrMQswCQYDVQQGEwJVUzER
+    HhcNMjUwOTEzMTE1MDA1WhcNMjcxMjE3MTE1MDA1WjBrMQswCQYDVQQGEwJVUzER
     MA8GA1UECAwITmV3IFlvcmsxETAPBgNVBAcMCE5ldyBZb3JrMRYwFAYDVQQKDA1V
     YmlxdWl0aSBJbmMuMQ4wDAYDVQQLDAVVbmlGaTEOMAwGA1UEAwwFVW5pRmkwggEi
-    MA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDLBc+mOkApfHCxvFUV48N5D0Lc
-    Wef9aC4deMJ/4dylPZ3MqCw6j5zDbGAs/3h7pvN120cRmJlWDx7eisKbRPvTcaPT
-    rFlsR7odtxtZT7rULWsH8JBqfl6vPNrudB64Z8fVeqnJgloyiS46LJ0iLgrTYAty
-    j/BE5Jp8rwW977C6MipCj2elSaVUHen+WI9e9/lKqI/aN9RnOnSlPVjR2Gmqy3y7
-    8oYo2398FJ+OThsjI2uw3i5bOc8qOP7PsqnwCXFpfi938GcUJzzpyDaMzlEjGvke
-    h0i3O1nLOuOvoimuyxw+ynI+iKxL7KJcvKqOVKvSvxsaz8CfUjfh9TVhjThhAgMB
+    MA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQC3eH0LyH7LZwT/IhjPqwxXDmHS
+    +eOmTn9ZhBsZHm01zxEBqtghxmMYN6ROolGiU6uzTzEogKRV102rnu6OYFUgFCSL
+    GUBmrJcydAwh2qnORJVGAi6jFOvXZd16n5BKi0Kc3mRIh2IUtNFq+81620myxoQk
+    Sn3PCRDbGKt/ZwF+sZCrss/Ww4dGhstURGXebuQCeWKuUTdpxw2Sb5cwB5gE8ep4
+    x8+O0I8dYmwvfqq/DorFG/KGyUvibXjbuZV+HvvZO7jvRIuZDa+unXTgjL5nrJrL
+    0+9Wqbb7shYvlnEPfndf2BxrcvaS6a6DtLtX9VbCf558LLxwmxmNwsoq2VL7AgMB
     AAGjKTAnMBAGA1UdEQQJMAeCBVVuaUZpMBMGA1UdJQQMMAoGCCsGAQUFBwMBMA0G
-    CSqGSIb3DQEBCwUAA4IBAQAhENgbG+PHysz1tHo5yrDXOzNEKCEtI140ElBELG6z
-    NWP3ppeYdZ/6UlBXMTePb6gXICwiz/17AmQwtUn8D7bkQFVKK+wEr/1eBWJTmDQy
-    eP4eRM+GaoJmdRDC7+RRG2ic8mA35yJbX2i2JjsHiKdm4h4VYLO9dgHsvJoBXnNR
-    PaL0X/C/8c4HhAX5ErFvM7hltbu+3uHAHVb0ytOKELMQjFlNjBnyKAheRlvR9gYv
-    4Q2sDS5XkEA4gfTpjLANDolOrzWhgm8jj2DhYA+kocoW0CTO0zVDsJDY+v3YScFg
-    NIr8+B9bn48NMjIUEsr+k9CrF+wNi17ed49uDH370sJz
+    CSqGSIb3DQEBCwUAA4IBAQB3utQMgbikW6lmc0aNOZW3+VNpFgDUO3osZr4IAEHF
+    fHIL3MeVYmfl9Aq3KFzlpMn8dQDVZBFPHVbk0y0JuUPhOsxY7UPVXc8zNCilPIGu
+    GZRbx8XChlJyrvzSOFOwrCU6spJQEwiyzxpjvv32rT0zlfC13UCpUqubJ1CNo73q
+    M5+9IDYnc5RHmfRkGVPAJ0c+Aq+LibB2DJ5alOn77C7OvRF97uCBEKz2G1BEFV9q
+    ydDWhhibFK71C+rTiES7yEcYwUZXNbBKIFnJQPDJudLLMNUCchxc54j+mT6rMY4p
+    /IRQ5I9nYuD0tkb1UUcxW46EVZWwZAkFKHiyHiihg9T7
     -----END CERTIFICATE-----
 ---
 # BackendTLSPolicy so Envoy Gateway connects to the unifi controller (port
