@@ -33,7 +33,7 @@ spec:
       # -- image pull policy
       pullPolicy: IfNotPresent
       # -- image tag
-      tag: "0.2.0"
+      tag: "0.3.0"
 
     config:
       # Same dashboard title hajimari served
