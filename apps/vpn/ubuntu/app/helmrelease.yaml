@@ -42,6 +42,12 @@ spec:
               PGID: "1000"
               # no docker-in-desktop (parity with the previous image)
               START_DOCKER: "false"
+            # Selkies/XFCE in this image needs full privileges: without them a
+            # session component fails and xfce4-session exits right after start
+            # (selkies then restarts the desktop in a loop and xfce4-panel never
+            # comes up). The pod's SA already holds the privileged SCC.
+            securityContext:
+              privileged: true
         pod:
           securityContext:
             runAsUser: 0
