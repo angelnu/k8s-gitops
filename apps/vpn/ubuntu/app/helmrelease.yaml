@@ -63,6 +63,17 @@ spec:
           subjects:
             - identifier: default
 
+    # webtop recommends --shm-size=1gb; Kubernetes defaults /dev/shm to 64Mi,
+    # which makes the XFCE/X11 session crash (selkies then restarts the desktop
+    # in a loop). Mount a RAM-backed emptyDir of 1Gi at /dev/shm.
+    persistence:
+      shm:
+        enabled: true
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 1Gi
+        globalMounts:
+          - path: /dev/shm
     service:
       main:
         controller: main
