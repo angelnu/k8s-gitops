@@ -30,9 +30,18 @@ spec:
       main:
         containers:
           main:
+            # Ubuntu 26.04 LTS "Resolute Raccoon" desktop over the web (Selkies).
+            # dorowu/ubuntu-desktop-lxde-vnc is unmaintained (last release 2021,
+            # stuck on 20.04); linuxserver/webtop tracks the current Ubuntu base.
             image:
-              repository: docker.io/dorowu/ubuntu-desktop-lxde-vnc
-              tag: latest@sha256:775184eaa5bbc01bc4261a6c9596a642b3b43a433c1508637567bc724575964b
+              repository: ghcr.io/linuxserver/webtop
+              tag: ubuntu-xfce@sha256:f1b598cc2c93daa042a4fe87926b22abaddb8fd190bb25d02f01cca80b0ad6aa
+            env:
+              TZ: "Europe/Berlin"
+              PUID: "1000"
+              PGID: "1000"
+              # no docker-in-desktop (parity with the previous image)
+              START_DOCKER: "false"
         pod:
           securityContext:
             runAsUser: 0
@@ -59,7 +68,8 @@ spec:
         controller: main
         ports:
           http:
-            port: 80
+            # webtop (Selkies) serves the desktop on 3000/http (3001/https)
+            port: 3000
           vnc:
             enabled: false
             port: 5900
