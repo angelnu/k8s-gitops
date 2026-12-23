@@ -11,6 +11,9 @@ spec:
     labels:
       app.kubernetes.io/name: &app ubuntu
   path: ./apps/vpn/ubuntu/app
+  components:
+    # NFS-backed PV/PVC (nfs-ubuntu) for the desktop's /config
+    - ../../../../components/nfs_pvc
   prune: true
   dependsOn:
     - name: vpn-gateway
@@ -25,3 +28,4 @@ spec:
     substitute:
       MY_NAMESPACE: *ns
       MY_APP: *app
+      NFS_KUBERNETES_SUBFOLDER: *app

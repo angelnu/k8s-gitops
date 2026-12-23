@@ -69,10 +69,23 @@ spec:
           subjects:
             - identifier: default
 
-    # webtop recommends --shm-size=1gb; Kubernetes defaults /dev/shm to 64Mi,
-    # which makes the XFCE/X11 session crash (selkies then restarts the desktop
-    # in a loop). Mount a RAM-backed emptyDir of 1Gi at /dev/shm.
     persistence:
+      # desktop home (abc user) on NFS: PV/PVC nfs-ubuntu from components/nfs_pvc
+      config:
+        enabled: true
+        existingClaim: nfs-ubuntu
+      # Selkies keeps its DBus/X11/print unix sockets in /config/.XDG, and unix
+      # sockets cannot live on NFS, so keep that runtime dir on local tmpfs.
+      xdg:
+        enabled: true
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 256Mi
+        globalMounts:
+          - path: /config/.XDG
+      # webtop recommends --shm-size=1gb; Kubernetes defaults /dev/shm to 64Mi,
+      # which makes the XFCE/X11 session crash (selkies then restarts the desktop
+      # in a loop). Mount a RAM-backed emptyDir of 1Gi at /dev/shm.
       shm:
         enabled: true
         type: emptyDir
@@ -80,6 +93,35 @@ spec:
         sizeLimit: 1Gi
         globalMounts:
           - path: /dev/shm
+      # media/software shares, same pattern as the qbittorrent pod
+      videos:
+        enabled: true
+        type: custom
+        volumeSpec:
+          nfs:
+            server: "${NFS_SERVER}"
+            path: "${NFS_VIDEO}"
+      music:
+        enabled: true
+        type: custom
+        volumeSpec:
+          nfs:
+            server: "${NFS_SERVER}"
+            path: "${NFS_MUSIC}"
+      downloads:
+        enabled: true
+        type: custom
+        volumeSpec:
+          nfs:
+            server: "${NFS_SERVER}"
+            path: "${NFS_DOWNLOADS}"
+      software:
+        enabled: true
+        type: custom
+        volumeSpec:
+          nfs:
+            server: "${NFS_SERVER}"
+            path: "${NFS_SOFTWARE}"
     service:
       main:
         controller: main
