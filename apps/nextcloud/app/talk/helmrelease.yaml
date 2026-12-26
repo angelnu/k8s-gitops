@@ -42,7 +42,7 @@ spec:
           main:
             image:
               repository: docker.io/mwalbeck/nextcloud-spreed-signaling
-              tag: 2.2.0@sha256:ab9c090161aab3b9da96a938d9ef3a4006716357df3417768221d2bb97d7cd5f
+              tag: 2.2.1@sha256:307a4464f863e8012f040c9300c10650abf6e3022f07319a5fcb8f68adbe121e
             securityContext:
               runAsUser: 601
               runAsGroup: 601
