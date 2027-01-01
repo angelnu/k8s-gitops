@@ -1,0 +1,90 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: "${MY_APP}"
+spec:
+  chart:
+    spec:
+      chart: app-template
+      version: 5.5.2
+      interval: 60m
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+  interval: 30m
+  timeout: 20m
+  install:
+    remediation:
+      retries: -1
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  # See https://github.com/bjw-s/helm-charts/blob/main/charts/library/common/values.yaml
+  values:
+    controllers:
+      main:
+        containers:
+          main:
+            # https://github.com/angelnu/label-studio - Brother PT-P750W label
+            # designer (FastAPI, no DB). Image built by the repo's
+            # .github/workflows/docker.yml (tags: latest, sha-<short>, vX.Y.Z).
+            # Digest = current ghcr.io/angelnu/label-studio:latest.
+            image:
+              repository: ghcr.io/angelnu/label-studio
+              tag: latest@sha256:9017419ae2cb328a4c348073148f51a1142f658aa92a6eebac29d9ff44fae242
+            env:
+              TZ: "Europe/Berlin"
+              # Required for printing; global-settings value set by the human
+              # (see apps/label-studio/README.md). Without it /api/health
+              # reports configured:false and the print endpoints answer 503.
+              PRINTER_HOST: "${LABEL_STUDIO_PRINTER_HOST}"
+            probes:
+              liveness:
+                enabled: true
+                type: HTTP
+                path: /api/health
+              readiness:
+                enabled: true
+                type: HTTP
+                path: /api/health
+            resources:
+              requests:
+                cpu: 20m
+                memory: 128Mi
+              limits:
+                # Pillow renders tape bitmaps from TTF fonts - headroom on top
+                # of the steady-state uvicorn footprint.
+                memory: 512Mi
+
+    persistence:
+      # Labels are stored as JSON source files + rendered PNGs under
+      # /app/labels (see docker-compose.yml: ./labels:/app/labels).
+      # PVC comes from the cephfs_pvc component (${MY_APP}-pvc, 1Gi default).
+      labels:
+        enabled: true
+        existingClaim: label-studio-pvc
+        globalMounts:
+          - path: /app/labels
+
+    service:
+      main:
+        controller: main
+        ports:
+          http:
+            port: 8080
+
+    route:
+      main:
+        annotations:
+          routeboard.io/group: "Printers"
+        enabled: true
+        hostnames:
+          - label-studio.pub.${CLUSTER_DOMAIN}
+        parentRefs:
+          - name: main
+            namespace: envoy-gateway

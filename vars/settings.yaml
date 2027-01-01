@@ -7,6 +7,11 @@ data:
   # Common
   CLUSTER_DOMAIN_CERT: cluster-domain-cert
 
+  # Brother PT-P750W label printer address used by apps/label-studio
+  # (env PRINTER_HOST). TODO(owner): replace the placeholder with the real
+  # hostname/IP of the printer - until then printing stays unconfigured.
+  LABEL_STUDIO_PRINTER_HOST: "192.168.2.241"
+
   CLUSTER_MAIL_SERVER_PORT: "25"
   # mcvlan_static_range: &anchor_ip_mcvlan_static_range
   # 192.168.x.64-192.168.1.127
