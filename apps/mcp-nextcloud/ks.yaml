@@ -1,0 +1,34 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app mcp-nextcloud
+  namespace: flux-system
+spec:
+  # Runs in the SAME namespace as the Nextcloud app it serves.
+  targetNamespace: nextcloud
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  path: ./apps/mcp-nextcloud/app
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: cluster-repository
+  wait: true
+  interval: 30m
+  retryInterval: 1m
+  timeout: 5m
+  postBuild:
+    substitute:
+      MY_APP: *app
+      # Nextcloud instance this MCP serves (the OIDC bearer mode needs it server-side)
+      NEXTCLOUD_URL: "https://nextcloud.${CLUSTER_SHORT_DOMAIN}"
+      # Public host of this MCP (Route + OAuth proxy issuer/redirect base)
+      MCP_HOST: "mcp-nextcloud.${CLUSTER_SHORT_DOMAIN}"
+      # OAuth proxy fronting Authentik, reusing the same client Nextcloud's
+      # user_oidc uses (so the bearer token's audience matches):
+      MCP_OIDC_ISSUER: "https://authentik.pub.${CLUSTER_DOMAIN}/application/o/nextcloud-app"
+      MCP_OAUTH_CLIENT_ID: "nextcloud"
+      MCP_OAUTH_CLIENT_SECRET: "${OAUTH_ISSUER_CLIENT_SECRET}"

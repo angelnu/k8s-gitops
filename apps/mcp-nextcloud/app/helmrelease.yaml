@@ -1,0 +1,96 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: mcp-nextcloud
+spec:
+  chart:
+    spec:
+      chart: app-template
+      version: 5.5.2
+      interval: 60m
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+  interval: 30m
+  timeout: 10m
+  install:
+    remediation:
+      retries: -1
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  # https://github.com/bjw-s/helm-charts/blob/main/charts/library/common/values.yaml
+  values:
+    controllers:
+      main:
+        replicas: 1
+        containers:
+          main:
+            image:
+              repository: ghcr.io/angelnu/nextcloud-mcp
+              tag: 1.2.3
+            env:
+              PORT: "8081"
+              # Base URL of the Nextcloud instance (the SSO/bearer mode reads it
+              # server-side; an OAuth client never sends X-Nextcloud-Url).
+              NEXTCLOUD_URL: "${NEXTCLOUD_URL}"
+              # OAuth proxy fronting Authentik: the MCP advertises itself as the
+              # authorization server, so clients use `oauth:{}` and run the
+              # standard dance; the confidential client secret stays here.
+              MCP_OIDC_ISSUER: "${MCP_OIDC_ISSUER}"
+              MCP_PUBLIC_BASE_URL: "https://${MCP_HOST}"
+              MCP_RESOURCE_URL: "https://${MCP_HOST}/mcp"
+              MCP_OAUTH_CLIENT_ID: "${MCP_OAUTH_CLIENT_ID}"
+              MCP_OAUTH_CLIENT_SECRET: "${MCP_OAUTH_CLIENT_SECRET}"
+              MCP_OAUTH_REQUEST_OFFLINE: "true"
+              MCP_OAUTH_SCOPES_SUPPORTED: "openid,profile,email,offline_access"
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: 8081
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: 8081
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+            resources:
+              requests:
+                cpu: 25m
+                memory: 64Mi
+              limits:
+                cpu: 250m
+                memory: 256Mi
+    service:
+      main:
+        controller: main
+        ports:
+          http:
+            port: 8081
+    route:
+      main:
+        enabled: true
+        annotations:
+          routeboard.io/group: "tools"
+          # Large WebDAV uploads/downloads exceed Envoy Gateway's default 15s
+          # upstream timeout -> bump the backend-request timeout.
+          gateway.envoyproxy.io/backend-request-timeout: "600s"
+        hostnames:
+          - "${MCP_HOST}"
+        parentRefs:
+          - name: main
+            namespace: envoy-gateway
