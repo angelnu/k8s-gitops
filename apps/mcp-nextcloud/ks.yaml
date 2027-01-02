@@ -6,7 +6,8 @@ metadata:
   name: &app mcp-nextcloud
   namespace: flux-system
 spec:
-  targetNamespace: &ns mcp-nextcloud
+  # Runs in the SAME namespace as the Nextcloud app it serves.
+  targetNamespace: nextcloud
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
@@ -21,7 +22,6 @@ spec:
   timeout: 5m
   postBuild:
     substitute:
-      MY_NAMESPACE: *ns
       MY_APP: *app
       # Nextcloud instance this MCP serves (the OIDC bearer mode needs it server-side)
       NEXTCLOUD_URL: "https://nextcloud.${CLUSTER_SHORT_DOMAIN}"

@@ -2,12 +2,14 @@
 
 The **Nextcloud MCP** — a remote [MCP](https://modelcontextprotocol.io) server
 exposing a Nextcloud account (files/WebDAV, calendars/CalDAV, shares/OCS, Talk)
-as MCP tools — deployed here and made available over **OIDC SSO via Authentik**.
+as MCP tools — deployed **in the `nextcloud` namespace** (alongside the
+Nextcloud app it serves) and made available over **OIDC SSO via Authentik**.
 
 - Image: `ghcr.io/angelnu/nextcloud-mcp` (built from
   https://github.com/angelnu/nextcloud-mcp, a fork of
   raychao-oao/nextcloud-mcp with OIDC bearer passthrough + a generic OAuth
   Code+PKCE proxy).
+- Namespace: `nextcloud` (shared with the Nextcloud app).
 - Host: `mcp-nextcloud.${CLUSTER_SHORT_DOMAIN}` (Gateway API HTTPRoute, parent
   `envoy-gateway/main`).
 
@@ -31,8 +33,3 @@ https://mcp-nextcloud.${CLUSTER_SHORT_DOMAIN}/auth/callback
 
 Add it to Applications → Providers → `nextcloud-app` → **Redirect URIs**
 (regex `https://<your-domain>/auth/callback` is fine).
-
-## Not an app password
-
-Unlike the header/app-password modes, clients are configured with `oauth:{}`
-only — see the server README for the env contract.
