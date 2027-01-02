@@ -44,7 +44,7 @@ spec:
                 memory: 2Gi
             image:
               repository: ghcr.io/angelnu/freecad-novnc
-              tag: 1.1.4@sha256:209fdbc9a146ac2fc42240c7228c93542cc9a896ecee305dec606e55a5433d4f
+              tag: 1.1.4@sha256:6ac05a39d60be36b04e631830f393c5e1be000a41ec30176f215a6c7ff4c273f
 
             securityContext:
               runAsUser: 33 # www-data
