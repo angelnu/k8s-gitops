@@ -87,6 +87,9 @@ spec:
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy
       namespace: vyos-dashboard
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: label-studio
   to:
     - group: ""
       kind: Service
