@@ -371,6 +371,7 @@ spec:
             --clientsecret="${NEXTCLOUD_OIDC_CLIENT_SECRET}" \
             --discoveryuri="${NEXTCLOUD_OIDC_URL}" \
             --unique-uid=0 \
+            --check-bearer=1 \
             --group-provisioning=1 \
             --group-whitelist-regex='${NEXTCLOUD_OIDC_GROUPS_WHITELISTED_REGEX}' \
             --group-restrict-login-to-whitelist=1 \
